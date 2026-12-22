@@ -14,12 +14,16 @@ const create = async (req, res) => {
     if(req.body.image === ''){
         delete req.body.image
     }
+
+    req.body.owner = req.session.user._id
+    console.log(req.body)
+
     const createdListing = await Listing.create(req.body)
     res.redirect('/listings')
 }
 
 const show = async (req, res) => {
-    const foundListing = await Listing.findById(req.params.listingId)
+    const foundListing = await Listing.findById(req.params.listingId).populate('owner', 'username')
     if (!foundListing) {
         return res.render('error.ejs', { message: 'Listing not found.' })
     }
@@ -28,7 +32,7 @@ const show = async (req, res) => {
 
 const edit = async (req, res) => {
     const foundListing = await Listing.findById(req.params.listingId)
-    if (!foundListing) {
+    if (!foundListing.owner.equals(req.session.user._id)) {
         return res.render('error.ejs', { message: 'Listing not found.' })
     }
     res.render('listings/edit.ejs', {listing: foundListing})
@@ -39,7 +43,7 @@ const update = async (req, res) => {
         delete req.body.image
     }
     const foundListing = await Listing.findByIdAndUpdate(req.params.listingId, req.body, { runValidators: true })
-    if (!foundListing) {
+    if (!foundListing.owner.equals(req.session.user._id)) {
         return res.render('error.ejs', { message: 'Listing not found.' })
     }
     res.redirect(`/listings/${req.params.listingId}`)
@@ -47,7 +51,7 @@ const update = async (req, res) => {
 
 const deleteListing = async (req, res) => {
     const foundListing = await Listing.findByIdAndDelete(req.params.listingId)
-    if (!foundListing) {
+    if (!foundListing.owner.equals(req.session.user._id)) {
         return res.render('error.ejs', { message: 'Listing not found.' })
     }
     res.redirect('/listings')

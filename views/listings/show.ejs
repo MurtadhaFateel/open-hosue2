@@ -10,7 +10,9 @@
                     <p><%= listing.size %></p>
                     <p class="price"><%= listing.price %> BHD</p>
 
-                    <% if (user) { %>
+                    <p>Listed by: <%= listing.owner.username %></p>
+
+                    <% if (user && listing.owner._id.equals(user._id)) { %>
                     <div class="actions">
                         <a href="/listings/<%= listing._id %>/edit" class="button">Edit</a>
 
